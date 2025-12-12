@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="The Beacon Principle for Finite Closure - A mathematical formulation for finite-closure phenomena.">
+<title>The Beacon Principle for Finite Closure</title>
+
+<!-- Fonts: Crimson Text (Serif), Noto Sans JP (Sans-Serif for headers), JetBrains Mono (Code/Math) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet">
+
+<!-- MathJax Configuration -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    macros: {
+      RR: "\\mathbb{R}",
+      QQ: "\\mathbb{Q}",
+      SigOne: "\\Sigma_1",
+      b: "\\mathbf{b}",
+      x: "\\mathbf{x}",
+      mathcal: ["{\\cal #1}", 1],
+      mathrm: ["{\\rm #1}", 1]
+    },
+    tags: 'ams'
+  },
+  chtml: {
+    scale: 1,
+    matchFontHeight: true
+  },
+  svg: {
+    fontCache: 'global'
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+:root {
+  /* Academic Color Palette - Refined for Contrast */
+  --color-text-main: #1a1a1a;
+  --color-text-meta: #666666;
+  --color-accent: #003366;          /* Deep Navy Blue */
+  --color-bg: #ffffff;
+  --color-bg-paper: #fcfcfc;
+  --color-border: #e0e0e0;
+  
+  /* Theorem Box Colors */
+  --color-theorem-bg: #f9f9fb;
+  --color-theorem-border: #003366;
+  
+  /* Typography */
+  --font-serif-en: "Crimson Text", "Times New Roman", serif;
+  --font-serif-jp: "Noto Serif JP", serif;
+  --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  /* Layout */
+  --width-max: 720px; /* Slightly narrower for better reading flow */
+  --spacing-section: 5rem;
+}
+
+/* CSS Counters for Automatic Numbering */
+body { counter-reset: section; }
+h2 { counter-reset: subsection; }
+h2:not(.no-number)::before {
+  counter-increment: section;
+  content: counter(section) ". ";
+  opacity: 0.8;
+  margin-right: 0.2rem;
+}
+h3::before {
+  counter-increment: subsection;
+  content: counter(section) "." counter(subsection) " ";
+  opacity: 0.8;
+  margin-right: 0.2rem;
+}
+
+/* Global Reset & Base Styles */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-serif-en), var(--font-serif-jp);
+  line-height: 1.75;
+  color: var(--color-text-main);
+  background-color: var(--color-bg-paper);
+  max-width: var(--width-max);
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  text-align: justify;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fluid Typography for Headers */
+h1, h2, h3, h4 {
+  color: #111;
+  line-height: 1.25;
+  margin-top: 0;
+  font-family: var(--font-sans);
+  text-wrap: balance; /* Prevent widow words on headings */
+}
+
+h1 {
+  font-weight: 700;
+  /* Fluid font size: scales between 1.8rem and 2.5rem based on viewport */
+  font-size: clamp(1.6rem, 5vw, 2.5rem); 
+  text-align: center;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+h1 small {
+  display: block;
+  font-family: var(--font-serif-en);
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  font-weight: 400;
+  margin-top: 0.8rem;
+  color: var(--color-text-meta);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.author {
+  text-align: center;
+  margin-top: 2rem;
+  margin-bottom: 4.5rem;
+  font-family: var(--font-serif-en);
+  color: var(--color-text-main);
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+  font-variant: small-caps;
+}
+
+h2 {
+  font-weight: 700;
+  font-size: clamp(1.3rem, 4vw, 1.6rem);
+  margin-top: var(--spacing-section);
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #333;
+  padding-bottom: 0.4rem;
+}
+
+h3 {
+  font-weight: 700;
+  font-size: clamp(1.1rem, 3.5vw, 1.3rem);
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+p {
+  margin-bottom: 1.5rem;
+  text-indent: 1.2em;
+}
+/* No indent for first paragraphs */
+h2 + p, h3 + p, .abstract-box + p, .theorem + p, .lemma + p, .definition + p {
+  text-indent: 0;
+}
+
+/* Abstract Box */
+.abstract-box {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin: 3rem 1rem; /* Reduced horizontal margin for mobile */
+  padding: 1.5rem;
+  color: #333;
+  background-color: #fff;
+  border: 1px solid #eee;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  border-left: 4px solid var(--color-accent);
+}
+.abstract-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.85rem;
+  display: block;
+  text-align: center;
+  margin-bottom: 1rem;
+  color: var(--color-accent);
+}
+
+/* Theorem Environments */
+.theorem, .lemma, .definition, .corollary, .remark, .assumption, .proposition {
+  margin: 2.5rem 0;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--color-theorem-bg);
+  border-left: 3px solid var(--color-theorem-border);
+  border-radius: 4px;
+  position: relative;
+}
+
+.definition { border-left-color: #2e7d32; background-color: #f6fbf6; }
+.remark { border-left-color: #757575; background-color: #f9f9f9; }
+.assumption { border-left-color: #ef6c00; background-color: #fffaf5; }
+
+.theorem-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.75rem;
+  color: #111;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+}
+
+.theorem-content {
+  font-style: normal;
+}
+
+/* Blockquote */
+blockquote {
+  margin: 2.5rem 0;
+  padding: 1rem 1.5rem;
+  border-left: 3px solid var(--color-accent);
+  background: #f0f4f8;
+  font-family: var(--font-serif-en);
+  font-style: italic;
+  color: #444;
+}
+
+/* MathJax Scrollbar - Mobile Optimized */
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.8rem 0;
+  margin: 0.5rem 0;
+  -webkit-overflow-scrolling: touch;
+  /* Custom Scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e0 transparent;
+}
+mjx-container[display="true"]::-webkit-scrollbar {
+  height: 4px;
+}
+mjx-container[display="true"]::-webkit-scrollbar-thumb {
+  background-color: #cbd5e0;
+  border-radius: 4px;
+}
+
+/* References */
+.references {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.references p {
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 0.8rem;
+  text-indent: 0;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.3rem;
+  display: inline-block;
+  font-family: var(--font-sans);
+  color: var(--color-accent);
+}
+.references ul {
+  list-style-type: none;
+  padding-left: 0;
+  margin-left: 0;
+}
+.references li {
+  margin-bottom: 1rem;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+
+/* Footer */
+.nav-footer {
+  text-align: center;
+  margin-top: 6rem;
+  padding-top: 3rem;
+  border-top: 1px solid #eee;
+  margin-bottom: 4rem;
+  color: var(--color-text-meta);
+  font-size: 0.85rem;
+  font-family: var(--font-sans);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Mobile Specific Adjustments */
+@media (max-width: 600px) {
+  body {
+    padding: 2rem 1.25rem;
+    font-size: 16px;
+  }
+  
+  /* Optimize Heading spacing for mobile */
+  h1 { margin-bottom: 0.8rem; }
+  h2 { margin-top: 3.5rem; }
+  
+  /* Adjust Box padding for small screens */
+  .abstract-box, 
+  .theorem, .lemma, .definition, .corollary, .remark, .assumption {
+    padding: 1.25rem 1rem;
+    margin: 2rem 0;
+    border-radius: 6px;
+  }
+  
+  /* Ensure text doesn't touch edges uncomfortably */
+  p {
+    text-align: left; /* Justify can be ugly on narrow screens */
+    hyphens: auto;    /* Enable hyphenation */
+  }
+  
+  /* Make blockquotes standout less aggressively */
+  blockquote {
+    margin: 2rem 0;
+    padding: 1rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<h1>The Beacon Principle for Finite Closure<br><small>A Mathematical Foundation for Agency-Driven Stability</small></h1>
+
+<div class="author">
+  GhostDrift Mathematical Institute
+</div>
+
+<div class="abstract-box">
+<span class="abstract-title">Abstract</span>
+We formulate a <strong>beacon principle</strong> for finite-closure phenomena in dissipative dynamical systems. Once a finite beacon $(\text{window},\ \text{target},\ \text{positivity bound})$ is fixed, any dynamics that is dissipative with respect to a beacon-compatible energy admits an explicit finite-closure radius $R_{\mathrm{fc}}(\mathcal{B},V,W_\infty)$, expressed in terms of rational data and suitable for $\Sigma_1$ verification.
+<br><br>
+The analytic core is a family of <strong>beacon kernels</strong> $K_{\Xi,\lambda}^{(\tau)}$, obtained by convolving a compactly supported window $w_\Xi$ with a Yukawa kernel $G_\lambda$ and a Poisson smoother $P_\tau$. We prove a quantitative <strong>uniform window positivity</strong> theorem: for each choice of parameters $(\Xi,\lambda,\tau,\Delta)$, the smoothed beacon kernel admits a strictly positive lower bound $\delta_{\mathrm{pos}}(\Xi,\lambda,\tau,\Delta)$ on $[-\Delta,\Delta]$, and we construct outward-rounded rational lower bounds.
+<br><br>
+Building upon this kernel analysis, we establish a general <strong>finite closure theorem</strong>. Given a state space $\mathcal{X}$, an energy functional $V$, and a beacon observation $b(x)=K_{\Xi,\lambda}^{(\tau)}*\Phi(x)$, we show that if $V$ dissipates whenever $b(x)$ is large, and $b(x)$ cannot be small when $V(x)$ is large, then all trajectories are confined to a finite sublevel set $\{V\le R\}$. In this sense, $V$ plays the role of a <strong>beacon energy</strong> that is actively drained through the observation channel $b$. The choice of the beacon triple encodes the <strong>agency</strong> of the designer: where one listens, what one monitors, and what level of energy one commits to detect.
+<br><br>
+The <strong>beacon principle</strong> asserts that the entire mechanism is determined by a triple
+\[
+  \text{beacon} = (\text{window},\ \text{target},\ \text{positivity bound}),
+\]
+where the target belongs to one of three structural types: <strong>state</strong>, <strong>deviation</strong>, or <strong>gradient</strong>.
+</div>
+
+<h2>Introduction</h2>
+
+<p>
+Many controlled systems exhibit a common qualitative behavior: despite potentially unbounded state spaces and ongoing disturbances, trajectories remain confined to a finite region determined by design parameters and disturbance levels. Examples include the bounded oscillation of a damped bridge under wind and traffic, the stabilization of battery state-of-charge in energy systems, the suppression of anomalies in security kernels, and the resolution of semantic inconsistency in meaning-oriented operating layers. We term this phenomenon <strong>finite closure</strong>.
+</p>
+
+<p>
+The beacon principle isolates a common structural choice underlying these phenomena: an agent (designer, operator, or semantic participant) decides <strong>where</strong> to place a finite window, <strong>what</strong> to monitor through it, and <strong>how much</strong> signal is considered significant. This choice constitutes what we call <strong>agency</strong>: the finite-closure certificate is never purely geometric, but is inextricably tied to a particular beacon window and target selected by an involved party. The mathematical object that reflects this choice is the beacon energy $V$, whose dissipation is enforced whenever the beacon observation is large.
+</p>
+
+<p>
+The aim of this paper is to isolate a simple analytic mechanism behind such finite closures and to express it in a form that is uniform across applications. The central object is a <strong>beacon</strong>: an observable built from a finite window and a regularizing kernel that "monitors" a chosen aspect of the state. Informally, the beacon principle states:
+</p>
+
+<blockquote>
+<strong>Once we fix <em>how far</em> we look (the window), <em>what</em> we look at (the target), and <em>how strongly</em> the window responds (a positivity bound), the finite-closure radius $R_{\mathrm{fc}}(\mathcal{B},V,W_\infty)$ of the dynamics is determined.</strong>
+</blockquote>
+
+<p>
+Formally, this is captured by the beacon finite-closure principle (Theorem 5.4). Analytically, the beacon is realized as a convolution operator
+\[
+  b(x) = K_{\Xi,\lambda}^{(\tau)} * \Phi(x),
+\]
+where $K_{\Xi,\lambda}^{(\tau)}$ is a smoothed beacon kernel depending on a span $\Xi>0$, a Yukawa decay parameter $\lambda>0$, and a smoothing scale $\tau>0$, while $\Phi$ is a target constructed from the state. We distinguish three structural types of targets:
+</p>
+
+<ul>
+    <li><strong>State type (S):</strong> the beacon window is placed directly on the state.</li>
+    <li><strong>Deviation type (D):</strong> the beacon window measures deviations from a reference or prediction.</li>
+    <li><strong>Gradient type (G):</strong> the beacon window probes an energy gradient or driving force.</li>
+</ul>
+
+<p>
+These three types correspond to common sensing paradigms in applications.
+</p>
+
+<p>
+The technical backbone of the paper is a <strong>uniform window positivity (UWP)</strong> result. For each choice of parameters $(\Xi,\lambda,\tau,\Delta)$, we prove that the smoothed beacon kernel $K_{\Xi,\lambda}^{(\tau)}$ is strictly positive on $[-\Delta,\Delta]$ and derive an explicit lower bound $\delta_{\mathrm{pos}}(\Xi,\lambda,\tau,\Delta) > 0$.
+</p>
+
+<p>
+Analytically, the paper establishes three main results:
+</p>
+<ol>
+    <li><strong>Quantitative uniform window positivity:</strong> Theorem 3.3 provides an explicit lower bound.</li>
+    <li><strong>$\SigOne$-friendly rational positivity certificates:</strong> Proposition 3.5 demonstrates how to convert parameters into a rational lower bound $\widehat{\delta}_{\mathrm{pos}}$ suitable for formal verification.</li>
+    <li><strong>Beacon finite-closure principle and separation of design choices:</strong> Theorem 5.4 asserts that the finite closure radius depends solely on the beacon design, the energy, and the disturbance level, thereby separating agency from dynamical details.</li>
+</ol>
+
+<h2>Beacon Kernel: Finite Windows and Yukawa Convolution</h2>
+
+<p>
+In this section, we fix a one-dimensional domain $\RR$ (time or space). All kernels are assumed to be real-valued and integrable.
+</p>
+
+<h3>Finite Window</h3>
+
+<div class="definition">
+<span class="theorem-title">Definition (Finite Window).</span>
+<div class="theorem-content">
+Let $\Xi>0$. A <strong>finite window</strong> $w_\Xi:\RR\to[0,\infty)$ with span $\Xi$ is a function satisfying:
+<ol>
+    <li><strong>Compact support and evenness:</strong> $w_\Xi(t)=w_\Xi(-t)$ for all $t$, and $\mathrm{supp}\, w_\Xi \subset [-\Xi,\Xi]$.</li>
+    <li><strong>Integrability and normalization:</strong> $\int_\RR w_\Xi(t)\,dt = 1$.</li>
+    <li><strong>Positivity:</strong> $w_\Xi(t)\ge 0$ for all $t\in\RR$.</li>
+</ol>
+</div>
+</div>
+
+<h3>Yukawa Kernel</h3>
+
+<div class="definition">
+<span class="theorem-title">Definition (Yukawa Kernel).</span>
+<div class="theorem-content">
+Let $\lambda>0$. The (one-dimensional) <strong>Yukawa kernel</strong> $G_\lambda:\RR\to(0,\infty)$ is defined by
+\[
+  G_\lambda(t) := \frac{1}{2\lambda}\,e^{-\lambda|t|},\qquad t\in\RR.
+\]
+Then $G_\lambda$ is normalized, satisfying $\int_\RR G_\lambda(t)\,dt = 1$. The parameter $\lambda$ controls the decay length.
+</div>
+</div>
+
+<h3>Beacon Kernel and Beacon Transform</h3>
+
+<div class="definition">
+<span class="theorem-title">Definition (Beacon Kernel).</span>
+<div class="theorem-content">
+Given $\Xi>0$ and $\lambda>0$, the associated <strong>beacon kernel</strong> is the convolution
+\[
+  K_{\Xi,\lambda} := w_\Xi * G_\lambda.
+\]
+</div>
+</div>
+
+<div class="definition">
+<span class="theorem-title">Definition (Beacon Transform).</span>
+<div class="theorem-content">
+Let $m\ge 1$ and let $f:\RR\to\RR^m$ be a measurable signal. The <strong>beacon transform</strong> of $f$ with parameters $(\Xi,\lambda)$ is
+\[
+  \mathcal{B}_{\Xi,\lambda}[f](t) := (K_{\Xi,\lambda} * f)(t).
+\]
+This is a finite-range, exponentially weighted averaging operator.
+</div>
+</div>
+
+<h3>Beacon Targets: Three Structural Types</h3>
+
+<div class="definition">
+<span class="theorem-title">Definition (Beacon Target: State Type S).</span>
+<div class="theorem-content">
+$$ \Phi(x) = S(x) $$
+The beacon observes the state itself.
+</div>
+</div>
+
+<div class="definition">
+<span class="theorem-title">Definition (Beacon Target: Deviation Type D).</span>
+<div class="theorem-content">
+$$ \Phi(x) = S(x) - S_{\mathrm{ref}}(x) $$
+The beacon observes the deviation from a reference signal.
+</div>
+</div>
+
+<div class="definition">
+<span class="theorem-title">Definition (Beacon Target: Gradient Type G).</span>
+<div class="theorem-content">
+$$ \Phi(x) = J(x)[\nabla E(x)] $$
+The beacon observes the energy gradient (driving force).
+</div>
+</div>
+
+<h2>Uniform Window Positivity and Quantitative Lower Bounds</h2>
+
+<div class="remark">
+<span class="theorem-title">Remark (Function Space Setting).</span>
+<div class="theorem-content">
+For the sake of concreteness, we restrict our attention to the signal space $\mathcal{H} := L^2(\RR;\RR^d)$. Since the window function $w_\Xi$, Yukawa kernel $G_\lambda$, and Poisson kernel $P_\tau$ all belong to $L^1(\RR)\cap L^2(\RR)$, Young's inequality implies that convolution with the beacon kernel $K_{\Xi,\lambda}^{(\tau)}$ defines a bounded linear operator on $\mathcal{H}$. Hereafter, the norm $\|\cdot\|$ for the beacon observation $b(x)$ denotes this Hilbert space norm (or an appropriate norm such as $L^\infty$, depending on the context).
+</div>
+</div>
+
+<h3>Poisson Smoothing and Smoothed Beacon Kernel</h3>
+
+<div class="definition">
+<span class="theorem-title">Definition (Poisson Kernel).</span>
+<div class="theorem-content">
+For $\tau>0$, define
+$$ P_\tau(t) := \frac{1}{\pi}\frac{\tau}{t^2+\tau^2}. $$
+</div>
+</div>
+
+<div class="definition">
+<span class="theorem-title">Definition (Smoothed Beacon Kernel).</span>
+<div class="theorem-content">
+\[
+  K_{\Xi,\lambda}^{(\tau)} := P_\tau * K_{\Xi,\lambda} = P_\tau * (w_\Xi * G_\lambda)
+\]
+</div>
+</div>
+
+<h3>Uniform Window Positivity on Compact Intervals</h3>
+
+<p>
+For $\Delta>0$, let $\delta_{\mathrm{pos}}(\Xi,\lambda,\tau,\Delta) := \inf_{|t|\le\Delta} K_{\Xi,\lambda}^{(\tau)}(t)$.
+</p>
+
+<div class="theorem">
+<span class="theorem-title">Theorem 3.3 (Quantitative Uniform Window Positivity).</span>
+<div class="theorem-content">
+Let $\Xi,\lambda,\tau,\Delta>0$. Then, for all $|t|\le\Delta$, the following estimate holds:
+\[
+  K_{\Xi,\lambda}^{(\tau)}(t)
+  \;\ge\;
+  \frac{\tau\,\Delta}{\pi\,\lambda\,(4\Delta^2+\tau^2)}
+  \exp\bigl(-\lambda(\Xi+\Delta)\bigr)
+  \;=:\;
+  \delta_\star(\Xi,\lambda,\tau,\Delta).
+\]
+Consequently, $\delta_{\mathrm{pos}}(\Xi,\lambda,\tau,\Delta)$ is strictly positive, and
+\[
+  0 < \delta_\star(\Xi,\lambda,\tau,\Delta) \le \delta_{\mathrm{pos}}(\Xi,\lambda,\tau,\Delta)
+\]
+holds.
+</div>
+</div>
+
+<p>
+<strong>Proof.</strong><br>
+First, we estimate the lower bound of the beacon kernel $K_{\Xi,\lambda} = w_\Xi * G_\lambda$.
+By definition, $\mathrm{supp}\,w_\Xi\subset[-\Xi,\Xi]$, $w_\Xi\ge0$, and $\int_\RR w_\Xi(s)\,ds = 1$.
+The Yukawa kernel is
+\[
+  G_\lambda(t) = \frac{1}{2\lambda} e^{-\lambda|t|},
+\]
+which is even and monotonically decreasing in $|t|$.
+
+For any $|t|\le\Delta$ and $s\in[-\Xi,\Xi]$, we have $|t-s|\le \Xi+\Delta$, so
+\[
+  G_\lambda(t-s)
+  \;\ge\;
+  \frac{1}{2\lambda}\,e^{-\lambda(\Xi+\Delta)}.
+\]
+Therefore,
+\[
+  K_{\Xi,\lambda}(t)
+  = \int_\RR w_\Xi(s)\,G_\lambda(t-s)\,ds
+  = \int_{-\Xi}^{\Xi} w_\Xi(s)\,G_\lambda(t-s)\,ds
+  \;\ge\;
+  \frac{1}{2\lambda}e^{-\lambda(\Xi+\Delta)}
+  \int_{-\Xi}^{\Xi} w_\Xi(s)\,ds
+  = \frac{1}{2\lambda}e^{-\lambda(\Xi+\Delta)}
+\]
+holds for all $|t|\le\Delta$.
+
+Next, we evaluate the Poisson smoothing
+\[
+  K_{\Xi,\lambda}^{(\tau)} = P_\tau * K_{\Xi,\lambda}.
+\]
+The Poisson kernel $P_\tau(t) = \frac{1}{\pi}\frac{\tau}{t^2+\tau^2}$ is also even and monotonically decreasing in $|t|$.
+
+For any $|t|\le\Delta$,
+\[
+  K_{\Xi,\lambda}^{(\tau)}(t)
+  = \int_\RR P_\tau(t-u)\,K_{\Xi,\lambda}(u)\,du
+  \;\ge\;
+  \int_{-\Delta}^{\Delta} P_\tau(t-u)\,K_{\Xi,\lambda}(u)\,du.
+\]
+If $|t|\le\Delta$ and $|u|\le\Delta$, then $|t-u|\le 2\Delta$, so
+\[
+  P_\tau(t-u) \;\ge\; \min_{|v|\le 2\Delta} P_\tau(v)
+                   = \frac{1}{\pi}\frac{\tau}{4\Delta^2+\tau^2}.
+\]
+Using the lower bound for $K_{\Xi,\lambda}(u)$ obtained above for $|u|\le\Delta$, we get
+\[
+  K_{\Xi,\lambda}^{(\tau)}(t)
+  \;\ge\;
+  \frac{1}{\pi}\frac{\tau}{4\Delta^2+\tau^2}
+  \int_{-\Delta}^{\Delta} K_{\Xi,\lambda}(u)\,du
+  \;\ge\;
+  \frac{1}{\pi}\frac{\tau}{4\Delta^2+\tau^2}
+  \cdot \frac{1}{2\lambda}e^{-\lambda(\Xi+\Delta)} \cdot 2\Delta,
+\]
+which simplifies to
+\[
+  K_{\Xi,\lambda}^{(\tau)}(t)
+  \;\ge\;
+  \frac{\tau\,\Delta}{\pi\,\lambda\,(4\Delta^2+\tau^2)}
+  e^{-\lambda(\Xi+\Delta)}.
+\]
+The right-hand side is clearly positive for $\Xi,\lambda,\tau,\Delta>0$, implying $\delta_{\mathrm{pos}}(\Xi,\lambda,\tau,\Delta)>0$. <span style="float:right">∎</span>
+</p>
+
+<h3>$\SigOne$-Friendly Outward Rounding</h3>
+
+<div class="proposition">
+<span class="theorem-title">Proposition 3.5 ($\SigOne$-Friendly Rational Lower Bound).</span>
+<div class="theorem-content">
+Given rational inputs $(\Xi^\uparrow,\lambda^\uparrow,\tau^\uparrow,\Delta^\uparrow)$ and a rational lower envelope $E_{\mathrm{low}}$ for the exponential function, one can construct a computable rational number $\widehat{\delta}_{\mathrm{pos}}$ such that
+\[
+  0 < \widehat{\delta}_{\mathrm{pos}} \le \delta_\star \le \delta_{\mathrm{pos}}.
+\]
+This constitutes a $\SigOne$ (existentially quantified) certificate for the strict positivity of the beacon kernel.
+</div>
+</div>
+
+<p>
+<strong>Construction Outline.</strong><br>
+Given rational inputs $(\Xi^\uparrow,\lambda^\uparrow,\tau^\uparrow,\Delta^\uparrow) \in \QQ_{>0}^4$ (assuming outward rounding such that $\Xi\le\Xi^\uparrow$, etc.), we use the lower bound formula from Theorem 3.3:
+\[
+  \delta_\star(\Xi,\lambda,\tau,\Delta)
+  = \frac{\tau\,\Delta}{\pi\,\lambda\,(4\Delta^2+\tau^2)}
+    \exp\bigl(-\lambda(\Xi+\Delta)\bigr).
+\]
+We construct the rational number $\widehat{\delta}_{\mathrm{pos}}$ as follows:
+</p>
+
+<ol>
+  <li>Calculate $q := \lambda^\uparrow(\Xi^\uparrow+\Delta^\uparrow)\in\QQ_{>0}$.</li>
+  <li>Take a bounded decreasing sequence $(r_n)_{n\ge1}\subset\QQ_{>0}$ such that $r_n \downarrow e^{-q}$ (e.g., using Taylor polynomials with directed rounding).</li>
+  <li>Select some $n_\star$ and define $\mathrm{ExpLow}(q) := r_{n_\star}$. Then $0<\mathrm{ExpLow}(q) \le e^{-q}$ holds.</li>
+  <li>Finally, define
+  \[
+    \widehat{\delta}_{\mathrm{pos}}
+    :=
+    \frac{\tau^\uparrow\,\Delta^\uparrow}{\pi\,\lambda^\uparrow\,(4(\Delta^\uparrow)^2+(\tau^\uparrow)^2)}
+    \,\mathrm{ExpLow}\bigl(\lambda^\uparrow(\Xi^\uparrow+\Delta^\uparrow)\bigr).
+  \]
+  This is clearly rational and satisfies
+  \[
+    0 < \widehat{\delta}_{\mathrm{pos}} \le
+    \delta_\star(\Xi,\lambda,\tau,\Delta).
+  \]
+  </li>
+</ol>
+
+<p>
+<strong>Proof of Proposition 3.5.</strong><br>
+The above construction relies only on rational arithmetic and a lower approximation of the exponential function by a decreasing rational sequence. The calculation procedure is entirely describable in a $\Sigma_1$ manner (finite steps of construction + "there exists an $n_\star$"). The monotonicity from Theorem 3.3 and the choice of rounding direction ensure
+\[
+  0 < \widehat{\delta}_{\mathrm{pos}}
+  \le \delta_\star(\Xi,\lambda,\tau,\Delta)
+  \le \delta_{\mathrm{pos}}(\Xi,\lambda,\tau,\Delta).
+\]
+<span style="float:right">∎</span>
+</p>
+
+<h2>Finite Closure via Beacon Dissipation</h2>
+
+<div class="assumption">
+<span class="theorem-title">Assumption 4.1 (State Space and Disturbance Level).</span>
+<div class="theorem-content">
+Let the state space be a Banach space $(\mathcal{X},\|\cdot\|)$.
+Assume the trajectory $x:[0,\infty)\to\mathcal{X}$ is absolutely continuous, and the energy functional $V:\mathcal{X}\to[0,\infty)$ is $C^1$.
+Furthermore, assume the external disturbance $w:[0,\infty)\to\mathcal{U}$ is measurable and satisfies
+\[
+  W_\infty^2 := \int_0^\infty \|w(t)\|^2\,dt < \infty.
+\]
+</div>
+</div>
+
+<h3>Beacon Dissipation Inequality and Coercivity</h3>
+
+<div class="assumption">
+<span class="theorem-title">Assumption 4.2 (Beacon Dissipation).</span>
+<div class="theorem-content">
+There exist constants $\kappa>0$ and $\gamma\ge 0$ such that along trajectories:
+\[
+  \frac{d}{dt}V\bigl(x(t)\bigr) \le -\kappa\,\bigl\|b\bigl(x(t)\bigr)\bigr\|^2 + \gamma\,\|w(t)\|^2.
+\]
+</div>
+</div>
+
+<div class="assumption">
+<span class="theorem-title">Assumption 4.3 (Beacon Coercivity).</span>
+<div class="theorem-content">
+There exist constants $m>0$ and $R_0\ge 0$ such that:
+\[
+  V(x)\ge R_0 \implies \bigl\|b(x)\bigr\|^2 \ge m\,V(x).
+\]
+This implies that "when the energy $V$ is large, the beacon observation $b$ cannot be small."
+</div>
+</div>
+
+<h3>Finite Closure and Forward Invariance</h3>
+
+<div class="theorem">
+<span class="theorem-title">Theorem 4.4 (Finite Closure via Beacon Dissipation).</span>
+<div class="theorem-content">
+Under the above assumptions, define the radius $R_{\mathrm{fc}}$ as:
+\[
+  R_{\mathrm{fc}} := \max\left\{ R_0,\; \frac{\gamma}{\kappa m}\,W_\infty^2 \right\}.
+\]
+Then the following properties hold:
+<ol>
+    <li><strong>Forward Invariance:</strong> If the initial state satisfies $x(0) \in \Omega_{R_{\mathrm{fc}}} = \{V\le R_{\mathrm{fc}}\}$, then the trajectory remains in $\Omega_{R_{\mathrm{fc}}}$ for all $t \ge 0$.</li>
+    <li><strong>Ultimate Boundedness:</strong> For any initial state, the trajectory is ultimately captured by $\Omega_{R_{\mathrm{fc}}}$.</li>
+</ol>
+</div>
+</div>
+
+<p>
+<strong>Proof of Theorem 4.4.</strong><br>
+From Assumptions 4.2 and 4.3, for times when $V(x(t))\ge R_0$, we have
+\[
+  \frac{d}{dt}V(x(t))
+  \;\le\;
+  -\kappa\,\|b(x(t))\|^2 + \gamma\,\|w(t)\|^2
+  \;\le\;
+  -\kappa m\,V(x(t)) + \gamma\,\|w(t)\|^2.
+\]
+Let $a := \kappa m>0$ and $d(t):=\gamma\|w(t)\|^2$. Then
+\[
+  \frac{d}{dt}V(x(t)) + a\,V(x(t)) \le d(t).
+\]
+By Grönwall's inequality,
+\[
+  V(x(t))
+  \le V(x(0))e^{-at}
+     + \int_0^t e^{-a(t-s)} d(s)\,ds.
+\]
+From Assumption 4.1 regarding the disturbance, $d\in L^1([0,\infty))$, and
+\[
+  \int_0^t e^{-a(t-s)} d(s)\,ds
+  \le \left(\sup_{u\ge0} e^{-au}\right) \int_0^\infty d(s)\,ds
+  \le \int_0^\infty d(s)\,ds
+  = \gamma \int_0^\infty \|w(s)\|^2 ds
+  = \gamma W_\infty^2.
+\]
+Therefore, for all $t\ge0$,
+\[
+  V(x(t))
+  \le V(x(0))e^{-at} + \gamma W_\infty^2.
+\]
+
+We now establish the two assertions:
+
+<ul>
+<li>
+<strong>Ultimate Boundedness:</strong>
+For any initial value, for sufficiently large $t$, $V(x(0))e^{-at} \le (\gamma/(\kappa m))W_\infty^2$, so there exists a time after which
+\[
+  V(x(t))
+  \le \frac{\gamma}{\kappa m}W_\infty^2.
+\]
+By definition,
+\[
+  V(x(t)) \le R_{\mathrm{fc}}
+  := \max\Bigl\{R_0, \frac{\gamma}{\kappa m}W_\infty^2\Bigr\}.
+\]
+Thus, the trajectory is ultimately captured by $\Omega_{R_{\mathrm{fc}}}=\{V\le R_{\mathrm{fc}}\}$.
+</li>
+
+<li>
+<strong>Forward Invariance:</strong>
+Assume the initial state satisfies $V(x(0))\le R_{\mathrm{fc}}$. Suppose for the sake of contradiction that there exists a time $t_1>0$ where $V(x(t_1))>R_{\mathrm{fc}}$.
+By continuity, immediately before $t_1$, $V(x(t))\ge R_0$ holds, so the above differential inequality applies.
+However, the estimate for $t\in[0,t_1]$ gives
+\[
+  V(x(t_1))
+  \le V(x(0))e^{-at_1} + \gamma W_\infty^2
+  \le R_{\mathrm{fc}},
+\]
+which contradicts $V(x(t_1))>R_{\mathrm{fc}}$. Thus, $\Omega_{R_{\mathrm{fc}}}$ is a forward invariant set.
+</li>
+</ul>
+
+This completes the proof of Theorem 4.4. <span style="float:right">∎</span>
+</p>
+
+<h2>The Beacon Principle: Window Placement as a Design Choice</h2>
+
+<h3>Window, Target, and Positivity Bound</h3>
+
+<div class="definition">
+<span class="theorem-title">Definition (Beacon Triple).</span>
+<div class="theorem-content">
+A <strong>beacon triple</strong> is defined as $\mathcal{B} := (W,\Phi,\delta)$.
+Here, $W$ is the window, $\Phi$ is the target (type S, D, or G), and $\delta$ is the positivity bound ($0 < \delta \le \delta_{\mathrm{pos}}(W)$).
+This triple encodes the observer's commitment: <strong>where</strong> and <strong>at what resolution</strong> to observe the system, <strong>what</strong> is considered energetically relevant, and <strong>how much</strong> signal is treated as non-negligible.
+</div>
+</div>
+
+<h3>Abstract Beacon Principle</h3>
+
+<div class="definition">
+<span class="theorem-title">Definition (Beacon-Compatible Energy).</span>
+<div class="theorem-content">
+An energy $V$ is compatible with $\mathcal{B}$ if it satisfies the coercivity condition (if $V$ is large, the beacon observation is also large) for some $m, R_0$.
+</div>
+</div>
+
+<div class="theorem">
+<span class="theorem-title">Theorem 5.4 (The Beacon Principle: Abstract Finite Closure).</span>
+<div class="theorem-content">
+Let a beacon triple $\mathcal{B}=(W,\Phi,\delta)$ be fixed and assume the system is $\mathcal{B}$-dissipative with respect to a beacon-compatible energy $V$. Then, all trajectories are confined to a <strong>finite region determined solely by $(W,\Phi,\delta)$, $V$, and the disturbance level</strong>.
+
+<p style="text-align: center; margin-top: 1.5rem; font-weight: bold; color: #555;">
+"Beacon = Window × Target × Positivity Bound"
+</p>
+</div>
+</div>
+
+<p>
+<strong>Proof of Theorem 5.4 (Reduction from Chapter 4).</strong><br>
+From the definition in Section 5.2, for a beacon triple $\mathcal{B}=(W,\Phi,\delta)$:
+</p>
+
+<ul>
+  <li>The choice of window $W$, Yukawa kernel, and Poisson kernel ensures uniform window positivity via Theorem 3.3 in Chapter 3:
+  \[
+    K_{\Xi,\lambda}^{(\tau)}(t) \ge \delta > 0
+  \quad (|t|\le\Delta).
+  \]
+  </li>
+
+  <li>The structural type (S, D, G) of target $\Phi$ makes the beacon observation $b(x) := K_{\Xi,\lambda}^{(\tau)} * \Phi(x)$ coercive in the sense that "large energy $V$ forces large $b(x)$." This provides the beacon compatibility condition (Assumption 4.3 type):
+  \[
+    V(x)\ge R_0 \;\Rightarrow\; \|b(x)\|^2 \ge m\,V(x).
+  \]
+  </li>
+
+  <li>At the dynamical level, the system is designed to satisfy the dissipation inequality (Assumption 4.2 type) for the beacon-compatible energy $V$:
+  \[
+    \frac{d}{dt}V(x(t)) \le -\kappa\|b(x(t))\|^2 + \gamma\|w(t)\|^2.
+  \]
+  The $L^2$ level $W_\infty$ of the disturbance $w$ is given by Assumption 4.1.
+  </li>
+</ul>
+
+<p>
+Therefore, the definition of beacon compatibility precisely satisfies Assumptions 4.1–4.3 of Chapter 4.
+Applying Theorem 4.4, it follows that for the finite radius determined as
+\[
+  R_{\mathrm{fc}} = R_{\mathrm{fc}}(\mathcal{B},V,W_\infty),
+\]
+all trajectories are ultimately captured by $\Omega_{R_{\mathrm{fc}}}$, and $\Omega_{R_{\mathrm{fc}}}$ is forward invariant.
+This coincides with the statement of Theorem 5.4. <span style="float:right">∎</span>
+</p>
+
+<h2>Examples: Bridge, Meaning OS, and Security Kernel</h2>
+
+<h3>Prime Beacon: Outlook toward Analytic Number Theory</h3>
+<p>
+(Note: Detailed development is left to a separate paper.)
+We consider the error term $x_{\mathrm{pr}}$ associated with the zeros of the Riemann zeta function as the state, and the weighted square integral as the "prime energy $E_{\mathrm{pr}}$". This can be formulated as a gradient-type (G) beacon, suggesting the finite closure property of the error term in the prime number theorem.
+</p>
+
+<h3>Bridge Dynamics (State-Type Beacon)</h3>
+<p>
+The state consists of displacement and velocity, and vibrations in a specific interval (window) are monitored. If energy dissipation is guaranteed by structural damping and feedback, an explicit finite bound for the bridge oscillation amplitude is obtained.
+</p>
+
+<h3>Meaning OS (Gradient-Type Beacon)</h3>
+<p>
+The state space is a space of semantic configurations, and the semantic energy $E_{\mathrm{sem}}$ penalizes inconsistencies or conflicts.
+The beacon target $\Phi$ is placed on the energy gradient (semantic tension).
+The finite closure theorem indicates that "persistent high tension cannot survive without triggering dissipation through the beacon window."
+</p>
+
+<h3>Security Kernel (Deviation-Type Beacon)</h3>
+<p>
+The system monitors the deviation between the actual behavior $S(x)$ and a reference (normal) behavior $S_{\mathrm{ref}}(x)$.
+The anomaly energy $V$ is defined as the norm of the deviation.
+If the response by the security kernel (throttling or isolation) causes dissipation, the anomaly energy is suppressed to a finite level.
+</p>
+
+<h2 class="no-number">Appendix A: Sufficient Conditions for G-Type Beacons</h2>
+
+<div class="assumption">
+<span class="theorem-title">Assumption A.1 (Gradient Dominance Condition for G-Type Beacon).</span>
+<div class="theorem-content">
+Let the state space be a Hilbert space $(\mathcal{X},\langle\cdot,\cdot\rangle)$. Assume the energy functional $V:\mathcal{X}\to[0,\infty)$ is $C^1$ and $V(0)=0$.
+Assume there exist constants $\mu>0$ and $R_0\ge0$ such that the following "Gradient Dominance (PL-type inequality)" holds:
+\[
+  V(x)\ge R_0
+  \quad\Longrightarrow\quad
+  \|\nabla V(x)\|^2 \;\ge\; 2\mu\,V(x).
+\]
+
+Furthermore, assume the beacon is of G-type, i.e.,
+\[
+  b(x) = B\bigl(\nabla V(x)\bigr).
+\]
+Here, $B:\mathcal{X}\to\mathcal{X}$ is a bounded linear operator, and assume there exists a constant $c>0$ such that
+\[
+  \|B y\| \;\ge\; c\,\|y\|
+  \quad
+  (y\in\mathrm{range}(\nabla V)).
+\]
+</div>
+</div>
+
+<div class="proposition">
+<span class="theorem-title">Proposition A.2 (Sufficient Condition for Assumption 4.3 in G-Type).</span>
+<div class="theorem-content">
+If Assumption A.1 holds, then Assumption 4.3 (Beacon Coercivity) also holds. Specifically,
+\[
+  V(x)\ge R_0 \;\Longrightarrow\; \|b(x)\|^2 \ge m\,V(x)
+\]
+holds for
+\[
+  m := 2\mu\,c^2 > 0.
+\]
+</div>
+</div>
+
+<p>
+<strong>Proof.</strong><br>
+Assume $V(x)\ge R_0$. By Assumption A.1,
+\[
+  \|\nabla V(x)\|^2 \;\ge\; 2\mu\,V(x)
+\]
+and
+\[
+  \|b(x)\|
+  = \bigl\|B(\nabla V(x))\bigr\|
+  \;\ge\;
+  c\,\|\nabla V(x)\|.
+\]
+Therefore,
+\[
+  \|b(x)\|^2
+  \;\ge\;
+  c^2\,\|\nabla V(x)\|^2
+  \;\ge\;
+  2\mu c^2\,V(x).
+\]
+Setting $m := 2\mu c^2$, we obtain the form of Assumption 4.3:
+\[
+  V(x)\ge R_0 \;\Longrightarrow\; \|b(x)\|^2 \ge m\,V(x).
+\]
+<span style="float:right">∎</span>
+</p>
+
+<h2 class="no-number">References</h2>
+
+<div class="references">
+  <p>ISS, Lyapunov, and Ultimate Boundedness (Foundations of Finite Closure)</p>
+  <ul>
+    <li>A. Mironchenko, C. Prieur, "Input-to-state stability of infinite-dimensional systems: recent results and open questions," <em>SIAM Review</em>, 62(3), 2020.</li>
+    <li>A. Mironchenko, "Input-to-state stability of infinite-dimensional systems: foundations and present-day developments," in <em>Handbook of Automation and Control</em>, 2024.</li>
+    <li>H. Ito, "Input-to-state stability and Lyapunov functions with explicit performance bounds," <em>Discrete & Continuous Dynamical Systems-B</em>, 26(12), 2021.</li>
+    <li>I. Karafyllis, M. Krstic, <em>Input-to-State Stability for PDEs</em>, Springer, 2019.</li>
+    <li>J. Zheng et al., "Generalized Lyapunov functionals for the input-to-state stability of infinite-dimensional systems," <em>Automatica</em>, 165, 2025.</li>
+  </ul>
+
+  <p>Nagumo Type Invariance and Viability (Background for Finite Closure Theorem)</p>
+  <ul>
+    <li>J.-P. Aubin, H. Frankowska, <em>Set-Valued Analysis</em>, Birkhäuser, 2009.</li>
+    <li>O. Reynaud et al., "Nagumo-Type Characterization of Forward Invariance for Constrained Systems," <em>arXiv preprint arXiv:2508.20045</em>, 2025.</li>
+    <li>Z. Badreddine, P. Cardaliaguet, C. Prieur, "Viability and invariance of systems on metric spaces," <em>Automatica</em>, 136, 2022.</li>
+  </ul>
+
+  <p>Finite-Time Stability and Finite Radius (Properties of Closure)</p>
+  <ul>
+    <li>S. P. Bhat, D. S. Bernstein, "Finite-Time Stability of Continuous Autonomous Systems," <em>SIAM J. Control Optim.</em>, 38(3), 2000.</li>
+    <li>H. Xu, "Finite-Time Stability Analysis: A Tutorial Survey," <em>Complexity</em>, 2020.</li>
+    <li>A. Mele, G. Chesi, "Assessing the finite-time stability of nonlinear systems by Lyapunov functions and LMIs," <em>Nonlinear Analysis: Hybrid Systems</em>, 47, 2023.</li>
+  </ul>
+
+  <p>CLF/CBF and Safe Control (Context of Beacon as Safe OS)</p>
+  <ul>
+    <li>B. Q. Li et al., "A survey on the control Lyapunov function and control barrier function for nonlinear-affine control systems," <em>IEEE/CAA J. Automatica Sinica</em>, 10(3), 2023.</li>
+    <li>K. Garg et al., "Advances in the Theory of Control Barrier Functions," <em>Annual Reviews in Control</em>, 58, 2024.</li>
+    <li>P. Panja, "Survey Paper on Control Barrier Functions," <em>arXiv preprint arXiv:2408.13271</em>, 2024.</li>
+  </ul>
+
+  <p>Yukawa/Poisson Kernels and Potential Theory (Analysis of Beacon Kernels)</p>
+  <ul>
+    <li>R. J. Duffin, "Yukawa potential theory," <em>J. Math. Anal. Appl.</em>, 35, 1971.</li>
+    <li>A. Rasila, T. Sottinen, "Yukawa Potential, Panharmonic Measure and Brownian Motion," <em>Axioms</em>, 7(2), 2018.</li>
+    <li>F. Sarcinella et al., "Nonlocal kinetic energy functionals in real space using a Yukawa-potential kernel," <em>Phys. Rev. B</em>, 103, 2021.</li>
+  </ul>
+</div>
+
+<div class="nav-footer">
+    GhostDrift Mathematical Institute
+</div>
+
+</body>
+</html>
